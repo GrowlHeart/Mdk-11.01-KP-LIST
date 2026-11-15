@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from '_book_card.html' import jacket %}
+{% block title %}{{ book.title }} — ЛИСТ{% endblock %}
+{% block content %}
+<section class="book-detail section-wrap">
+  <a class="back-link" href="/catalog">← В каталог</a>
+  <div class="detail-layout">
+    <div class="detail-cover book-cover cover-{{ book.id % 5 }}">{{ jacket(book) }}</div>
+    <div class="detail-copy"><div class="section-kicker"><span>{{ book.genre|upper }}</span><span>{{ book.year }}</span></div><h1>{{ book.title }}</h1><p class="detail-author">{{ book.author }}</p><div class="detail-rule"></div><p class="detail-description">{{ book.description }}</p><div class="detail-stock"><span class="status-dot {% if not book.available_copies %}status-away{% endif %}"></span>{% if book.available_copies %}Сейчас свободно {{ book.available_copies }} из {{ book.total_copies }} экземпляров{% else %}Все экземпляры сейчас читают{% endif %}</div>
+      {% if book.publisher %}<p class="detail-note">Издательство: {{ book.publisher }}</p>{% endif %}
+      {% if user and user.role == 'reader' %}
+        {% if already_borrowed %}
+          <button class="button button-dark" type="button" disabled>Книга уже у вас</button>
+          <p class="detail-note">Повторно взять книгу можно после возврата. <a class="under-link" href="/profile">Мои выдачи</a></p>
+        {% else %}
+          <form action="/books/{{ book.id }}/borrow" method="post"><button class="button button-dark" type="submit" {% if not book.available_copies %}disabled{% endif %}>Взять почитать <span>↗</span></button></form>
+        {% endif %}
+        <form class="favorite-form" action="/books/{{ book.id }}/favorite" method="post">
+          <input type="hidden" name="saved" value="{{ 'false' if is_favorite else 'true' }}">
+          <button class="button favorite-button" type="submit">{{ 'Убрать из избранного' if is_favorite else 'В избранное' }}</button>
+        </form>
+      {% elif not user %}
+        <a class="button button-dark" href="/login">Войти, чтобы взять книгу <span>↗</span></a>
+      {% else %}
+        <a class="button button-dark" href="/catalog">Вернуться к каталогу <span>↗</span></a>
+      {% endif %}
+      {% if request.query_params.get('error') %}<p class="form-error" role="alert">{{ request.query_params.get('error') }}</p>{% endif %}<span class="detail-note">ВЫДАЧА НА 21 ДЕНЬ · ВОЗВРАТ У БИБЛИОТЕКАРЯ</span>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block title %}Администрирование — ЛИСТ{% endblock %}
+{% macro field(name, label, limit, placeholder='', type='text', default='', min='', max='') %}
+<div class="form-field">
+  <label for="book-{{ name }}">{{ label }}</label>
+  <input id="book-{{ name }}" name="{{ name }}" type="{{ type }}" value="{{ values.get(name, default) }}" required {% if limit %}maxlength="{{ limit }}"{% endif %} {% if min %}min="{{ min }}"{% endif %} {% if max %}max="{{ max }}"{% endif %} placeholder="{{ placeholder }}" aria-invalid="{{ 'true' if errors.get(name) else 'false' }}" {% if errors.get(name) %}aria-describedby="{{ name }}-error"{% endif %}>
+  {% if errors.get(name) %}<span class="field-error" id="{{ name }}-error">{{ errors[name] }}</span>{% endif %}
+</div>
+{% endmacro %}
+{% block content %}
+<section class="dashboard section-wrap">
+  <h1>Управление каталогом</h1>
+  <p class="dashboard-lead">Добавляйте и редактируйте книги, проверяйте количество экземпляров и принимайте возвраты.</p>
+  {% if error or request.query_params.get('error') %}
+    <p class="form-error" role="alert">{{ error or request.query_params.get('error') }}</p>
+  {% endif %}
+  {% if request.query_params.get('notice') %}<p class="notice-banner" role="status">{{ request.query_params.get('notice') }}</p>{% endif %}
+  <div class="admin-layout">
+    <form class="stack-form admin-form" action="/admin/books" method="post">
+      <h2>{{ 'Редактирование книги' if book_id is not none else 'Новая книга' }}</h2>
+      {% if book_id is not none %}<input type="hidden" name="book_id" value="{{ book_id }}">{% endif %}
+      {{ field('title', 'Название', 240, 'Например, «Маленькая жизнь»') }}
+      {{ field('author', 'Автор', 180, 'Имя и фамилия') }}
+      <div class="form-row">
+        {{ field('genre', 'Жанр', 80, 'Проза') }}
+        {{ field('year', 'Год', '', type='number', default=current_year, min='1000', max=current_year) }}
+      </div>
+      <span class="field-hint">Год издания — не позднее {{ current_year }}.</span>
+      <div class="form-field">
+        <label for="book-publisher">Издательство</label>
+        <input id="book-publisher" name="publisher" value="{{ values.get('publisher', '') }}" maxlength="180" placeholder="Необязательно" aria-invalid="{{ 'true' if errors.get('publisher') else 'false' }}" {% if errors.get('publisher') %}aria-describedby="publisher-error"{% endif %}>
+        {% if errors.get('publisher') %}<span class="field-error" id="publisher-error">{{ errors['publisher'] }}</span>{% endif %}
+      </div>
+      {{ field('copies', 'Экземпляры', '', type='number', default='1', min='1', max='10000') }}
+      <div class="form-field">
+        <label for="book-description">Короткое описание</label>
+        <textarea id="book-description" name="description" rows="4" maxlength="2000" placeholder="О чём эта книга?" aria-invalid="{{ 'true' if errors.get('description') else 'false' }}" aria-describedby="description-hint{% if errors.get('description') %} description-error{% endif %}">{{ values.get('description', '') }}</textarea>
+        <span class="field-hint" id="description-hint">Необязательно. До 2000 символов.</span>
+        {% if errors.get('description') %}<span class="field-error" id="description-error">{{ errors['description'] }}</span>{% endif %}
+      </div>
+      <button class="button button-dark" type="submit">{{ 'Сохранить изменения' if book_id is not none else 'Добавить книгу' }}</button>
+      {% if book_id is not none %}<a class="under-link" href="/admin">Отменить редактирование</a>{% endif %}
+    </form>
+    <div class="inventory">
+      <div class="dashboard-heading"><h2>Сейчас в каталоге</h2><span>{{ books|length }} ПОЗИЦИЙ</span></div>
+      {% for book in books %}
+      <article class="inventory-row">
+        <div>
+          <h3>{{ book.title }}</h3>
+          <p>{{ book.author }} · {{ book.genre }}</p>
+          <p>Доступно {{ book.available_copies }} из {{ book.total_copies }}</p>
+        </div>
+        <div class="inventory-actions">
+          <a class="return-button" href="/admin/books/{{ book.id }}/edit">Изменить</a>
+          <details class="delete-book">
+            <summary>Удалить</summary>
+            <form action="/admin/books/{{ book.id }}/delete" method="post">
+              <p>Удалить книгу из каталога и избранного?</p>
+              <button class="return-button" type="submit">Подтвердить удаление</button>
+            </form>
+          </details>
+        </div>
+      </article>
+      {% else %}
+        <p>Каталог пуст. Добавьте первую книгу.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

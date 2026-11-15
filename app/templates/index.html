@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% from '_book_card.html' import card %}
+{% block title %}ЛИСТ — библиотека{% endblock %}
+{% block content %}
+<section class="split-hero section-wrap" aria-labelledby="hero-title">
+  <div class="hero-panel textured">
+    <div class="hero-content">
+      <p class="eyebrow">ГОРОДСКАЯ БИБЛИОТЕКА / КОСТРОМА</p>
+      <h1 id="hero-title">Библиотека «ЛИСТ»</h1>
+      <p class="hero-copy">Найдите книгу в каталоге, проверьте наличие и оформите выдачу на 21 день.</p>
+      <div class="hero-actions">
+        <a class="button button-light" href="/catalog">Перейти в каталог</a>
+        {% if user %}<a class="button button-outline" href="{{ '/admin' if user.role == 'admin' else '/librarian' if user.role == 'librarian' else '/profile' }}">Открыть кабинет</a>{% else %}<a class="button button-outline" href="/register">Стать читателем</a>{% endif %}
+      </div>
+    </div>
+  </div>
+  <figure class="hero-image"><img src="{{ url_for('static', path='images/reader-hero.png') }}" alt="Читательница с книгой на каменных ступенях у зелёного сада" width="1122" height="1402" fetchpriority="high"></figure>
+</section>
+
+{% if books %}
+<section class="shelf-section section-wrap" id="books">
+  <div class="section-heading"><h2 class="section-title">Рекомендуем почитать</h2></div>
+  <div class="book-grid featured-grid">{% for book in books %}{{ card(book, loop.index0) }}{% endfor %}</div>
+  <div class="section-action"><a class="button button-dark" href="/catalog">Смотреть весь каталог</a></div>
+</section>
+{% endif %}
+{% endblock %}

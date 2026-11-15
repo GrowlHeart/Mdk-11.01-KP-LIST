@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% set registering = mode == 'register' %}
+{% set staff_login = values.get('portal') == 'staff' %}
+{% block content %}
+<section class="auth-page section-wrap">
+  <div class="auth-art">
+    <div class="auth-art-inner">
+      <p>Хорошие книги <br>помнят дорогу <br><em>домой.</em></p>
+    </div>
+  </div>
+  <div class="auth-form-wrap">
+    {% if registering %}
+      <h1>Вступай в<br><em>читатели.</em></h1>
+    {% else %}
+      <h1>Рады, что<br><em>вы вернулись.</em></h1>
+      <p class="auth-subtitle">Выберите роль и войдите в свой кабинет.</p>
+    {% endif %}
+    {% if error %}<p class="form-error" role="alert" tabindex="-1" data-form-errors>{{ error }}</p>{% endif %}
+    <form class="stack-form" action="{{ '/register' if registering else '/login' }}" method="post">
+      {% if not registering %}
+      <fieldset class="login-portals">
+        <legend class="sr-only">Выберите раздел входа</legend>
+        <label class="login-portal">
+          <input class="portal-radio" type="radio" name="portal" value="reader" {% if not staff_login %}checked{% endif %}>
+          <span class="portal-circle"><svg viewBox="0 0 96 96" aria-hidden="true"><use href="#icon-reader"/></svg></span>
+          <span>Читатель</span>
+        </label>
+        <label class="login-portal">
+          <input class="portal-radio" type="radio" name="portal" value="staff" {% if staff_login %}checked{% endif %}>
+          <span class="portal-circle"><svg viewBox="0 0 96 96" aria-hidden="true"><use href="#icon-librarian"/></svg></span>
+          <span>Администратор</span>
+        </label>
+      </fieldset>
+      {% endif %}
+      {% if registering %}
+      <div class="form-field">
+        <label for="reader-name">Как к вам обращаться</label>
+        <input id="reader-name" type="text" name="name" value="{{ values.get('name', '') }}" placeholder="Ваше имя" required maxlength="120" autocomplete="name" aria-invalid="{{ 'true' if errors.get('name') else 'false' }}" {% if errors.get('name') %}aria-describedby="name-error"{% endif %}>
+        {% if errors.get('name') %}<span class="field-error" id="name-error">{{ errors['name'] }}</span>{% endif %}
+      </div>
+      {% endif %}
+      <div class="form-field">
+        <label for="reader-email">Электронная почта</label>
+        <input id="reader-email" type="email" name="email" value="{{ values.get('email', '') }}" placeholder="name@example.com" required maxlength="254" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" aria-invalid="{{ 'true' if errors.get('email') else 'false' }}" {% if errors.get('email') %}aria-describedby="email-error"{% endif %}>
+        {% if errors.get('email') %}<span class="field-error" id="email-error">{{ errors['email'] }}</span>{% endif %}
+      </div>
+      <div class="form-field">
+        <label for="reader-password">{{ 'Придумайте пароль' if registering else 'Пароль' }}</label>
+        <input id="reader-password" type="password" name="password" placeholder="{{ 'Не менее 8 символов' if registering else 'Ваш пароль' }}" required {% if registering %}minlength="8"{% endif %} maxlength="128" autocomplete="{{ 'new-password' if registering else 'current-password' }}" aria-invalid="{{ 'true' if errors.get('password') else 'false' }}" {% if errors.get('password') %}aria-describedby="password-error"{% endif %}>
+        {% if errors.get('password') %}<span class="field-error" id="password-error">{{ errors['password'] }}</span>{% endif %}
+      </div>
+      <button class="button button-dark" type="submit">{{ 'Получить билет' if registering else 'Войти в кабинет' }} <span aria-hidden="true">↗</span></button>
+    </form>
+    {% if registering %}
+      <p class="auth-switch">Уже с нами? <a href="/login">Войти в кабинет</a></p>
+    {% else %}
+      <p class="auth-switch">Ещё нет билета? <a href="/register">Стать читателем</a></p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

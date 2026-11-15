@@ -1,0 +1,24 @@
+{% macro jacket(book) %}
+<div class="book-jacket">
+  <span class="cover-art" aria-hidden="true"></span>
+  <span class="cover-title">{{ book.title }}</span>
+  <span class="cover-author">{{ book.author }}</span>
+  <span class="cover-index">{{ '%02d'|format(book.id) }}</span>
+</div>
+{% endmacro %}
+
+{% macro card(book, index, inventory=False) %}
+<article class="book-card">
+  <a href="/books/{{ book.id }}" class="book-cover cover-{{ index % 5 }}" aria-label="Открыть книгу «{{ book.title }}»">
+    <span class="book-badge {% if not book.available_copies %}unavailable{% endif %}">{{ 'В наличии' if book.available_copies else 'Сейчас читают' }}</span>
+    {{ jacket(book) }}
+    <span class="book-open" aria-hidden="true"><svg><use href="#icon-arrow"/></svg></span>
+  </a>
+  <div class="book-meta">
+    <span class="book-genre">{{ book.genre }}{% if inventory %} / {{ book.year }}{% endif %}</span>
+    <h3><a href="/books/{{ book.id }}">{{ book.title }}</a></h3>
+    <p>{{ book.author }}</p>
+    {% if inventory %}<span class="stock-count">Свободно {{ book.available_copies }} из {{ book.total_copies }}</span>{% endif %}
+  </div>
+</article>
+{% endmacro %}

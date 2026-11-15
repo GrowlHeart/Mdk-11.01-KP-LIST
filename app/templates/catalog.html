@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% from '_book_card.html' import card %}
+{% block title %}Каталог книг — ЛИСТ{% endblock %}
+{% block content %}
+<section class="page-intro content-wrap"><p class="eyebrow">ИСТОРИЯ ДЛЯ КАЖДОГО</p><h1>Найдите своё<br>следующее чтение</h1><p>Можно искать по названию или автору.<br>А можно довериться случаю и выбрать наугад.</p></section>
+<section class="catalog-area section-wrap">
+  <form class="catalog-filter" method="get" action="/catalog">
+    <label class="search-field"><span class="sr-only">Название или автор</span><svg aria-hidden="true"><use href="#icon-book"/></svg><input type="search" name="q" value="{{ q }}" placeholder="Название или автор" aria-label="Найти книгу"></label>
+    <label class="genre-field"><span class="sr-only">Жанр</span><select name="genre"><option value="">Все жанры</option>{% for genre in genres %}<option value="{{ genre }}" {% if selected_genre == genre %}selected{% endif %}>{{ genre }}</option>{% endfor %}</select></label>
+    <button type="submit" class="filter-button">Найти книгу <span aria-hidden="true">↗</span></button>
+  </form>
+  <p class="catalog-count">НАЙДЕНО КНИГ: {{ books|length }}{% if q or selected_genre %} <a href="/catalog">Сбросить фильтры ×</a>{% endif %}</p>
+  <div class="book-grid catalog-grid">
+    {% for book in books %}{{ card(book, loop.index0, inventory=True) }}{% else %}<div class="empty-state"><svg aria-hidden="true"><use href="#icon-book"/></svg><h2>Эта история ещё не нашлась</h2><p>Попробуйте изменить запрос или выбрать другой жанр.</p><a class="button button-dark" href="/catalog">Показать все книги</a></div>{% endfor %}
+  </div>
+</section>
+{% endblock %}
