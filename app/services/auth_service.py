@@ -15,8 +15,7 @@ class AuthService:
     def authenticate(self, data: LoginInput) -> User | None:
         user = self.users.get_by_email(data.email)
         if user and verify_password(data.password, user.password_hash):
-            if (user.role == "reader") == (data.portal == "reader"):
-                return user
+            return user
         return None
 
     def register(self, data: ReaderCreate) -> User:
@@ -31,7 +30,6 @@ class AuthService:
             ))
             self.session.commit()
         except IntegrityError:
-            # A second request can register this address after the first check.
             self.session.rollback()
             if self.users.get_by_email(data.email):
                 raise ValueError("Пользователь с такой почтой уже зарегистрирован.") from None

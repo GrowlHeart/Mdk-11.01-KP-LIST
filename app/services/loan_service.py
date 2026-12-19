@@ -29,13 +29,14 @@ class LoanService:
     def active(self, user_id: int | None = None) -> list[Loan]:
         return self.loans.active(user_id)
 
+    def history(self, user_id: int) -> list[Loan]:
+        return self.loans.history(user_id)
+
     def return_book(self, loan_id: int) -> None:
         loan = self.loans.get(loan_id)
         if not loan or loan.returned_at is not None:
             raise ValueError("Активная выдача не найдена.")
         book = self.books.get_for_update(loan.book_id)
-        # Re-read after waiting for the book lock: another request may have
-        # returned this loan while this request was waiting.
         loan = self.loans.get(loan_id)
         if not loan or loan.returned_at is not None:
             raise ValueError("Активная выдача не найдена.")

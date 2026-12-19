@@ -44,6 +44,7 @@ def profile(
         context={
             "user": user,
             "loans": loans,
+            "history": LoanService(session).history(user.id),
             "favorites": FavoriteService(session).books_for_user(user.id),
             "due_dates": {
                 loan.id: (loan.borrowed_at + timedelta(days=21)).strftime("%d.%m.%Y")

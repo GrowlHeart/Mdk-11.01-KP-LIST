@@ -59,6 +59,7 @@ class Book(Base):
     description: Mapped[str] = mapped_column(Unicode(2000), default="")
     total_copies: Mapped[int] = mapped_column(Integer, default=1)
     available_copies: Mapped[int] = mapped_column(Integer, default=1)
+    view_count: Mapped[int] = mapped_column(Integer, default=0)
     featured: Mapped[bool] = mapped_column(Boolean, default=False)
     loans: Mapped[list["Loan"]] = relationship(back_populates="book")
 

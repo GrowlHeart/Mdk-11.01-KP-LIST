@@ -21,19 +21,24 @@ def catalog(
     request: Request,
     q: str = "",
     genre: str = "",
+    sort: str = "title",
+    available: bool = False,
     user: User | None = Depends(get_current_user),
     session: Session = Depends(get_db),
 ):
+    sort = sort if sort in ("title", "popular", "newest", "author") else "title"
     books = BookService(session)
     return templates.TemplateResponse(
         request=request,
         name="catalog.html",
         context={
             "user": user,
-            "books": books.catalog(q, genre),
+            "books": books.catalog(q, genre, sort, available),
             "genres": books.genres(),
             "q": q,
             "selected_genre": genre,
+            "selected_sort": sort,
+            "available_only": available,
         },
     )
 
@@ -45,9 +50,15 @@ def book_detail(
     user: User | None = Depends(get_current_user),
     session: Session = Depends(get_db),
 ):
-    book = BookService(session).get(book_id)
+    books = BookService(session)
+    book = books.get(book_id)
     if not book:
         return RedirectResponse("/catalog", status_code=303)
+    viewed_books = request.session.get("viewed_books", [])
+    if book_id not in viewed_books:
+        books.record_view(book_id)
+        # Bound the signed session cookie while preventing reload inflation.
+        request.session["viewed_books"] = (viewed_books + [book_id])[-128:]
     return templates.TemplateResponse(
         request=request,
         name="book.html",

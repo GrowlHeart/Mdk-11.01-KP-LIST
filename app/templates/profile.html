@@ -7,6 +7,12 @@
   {% if request.query_params.get('error') %}<p class="form-error" role="alert">{{ request.query_params.get('error') }}</p>{% endif %}
   <div class="dashboard-heading"><h2>У вас на руках</h2><a class="under-link" href="/catalog">Выбрать ещё <span>↗</span></a></div>
   <div class="loan-list">{% for loan in loans %}<article class="loan-row"><div class="mini-cover cover-{{ loop.index0 % 5 }}"><span>{{ loan.book.title[:1] }}</span></div><div class="loan-book"><span class="book-genre">{{ loan.book.genre }}</span><h3>{{ loan.book.title }}</h3><p>{{ loan.book.author }}</p></div><div class="loan-date"><span>ВЗЯЛИ</span><b>{{ loan.borrowed_at.strftime('%d.%m.%Y') }}</b></div><div class="loan-date"><span>ВОЗВРАТ ДО</span><b>{{ due_dates[loan.id] }}</b></div></article>{% else %}<div class="empty-state"><span>↗</span><h2>Время выбрать историю</h2><p>Пока у вас нет активных выдач. Найдите книгу по настроению.</p><a class="button button-dark" href="/catalog">Открыть каталог <span>↗</span></a></div>{% endfor %}</div>
+  <section class="reading-history" aria-labelledby="history-title">
+    <div class="dashboard-heading"><h2 id="history-title">История выдач</h2><span>{{ history|length }} ВОЗВРАЩЕНО</span></div>
+    {% if history %}<div class="report-table-wrap"><table class="report-table"><thead><tr><th>Книга</th><th>Автор</th><th>Взяли</th><th>Вернули</th></tr></thead><tbody>
+    {% for loan in history %}<tr><td><a href="/books/{{ loan.book_id }}">{{ loan.book.title }}</a></td><td>{{ loan.book.author }}</td><td>{{ loan.borrowed_at.strftime('%d.%m.%Y') }}</td><td>{{ loan.returned_at.strftime('%d.%m.%Y') }}</td></tr>{% endfor %}
+    </tbody></table></div>{% else %}<p class="dashboard-lead">Здесь появятся книги после оформления возврата.</p>{% endif %}
+  </section>
   <section class="favorites-section" aria-labelledby="favorites-title">
     <div class="dashboard-heading"><h2 id="favorites-title">Избранное</h2><span>{{ favorites|length }} КНИГ</span></div>
     {% if favorites %}

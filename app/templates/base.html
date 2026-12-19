@@ -8,7 +8,7 @@
   <link rel="preload" href="{{ url_for('static', path='fonts/jetbrains-mono-cyrillic-0.woff2') }}" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="{{ url_for('static', path='fonts/merriweather-cyrillic-2.woff2') }}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{{ url_for('static', path='fonts/reference-fonts.css') }}">
-  <link rel="stylesheet" href="{{ url_for('static', path='styles.css') }}?v=library-core">
+  <link rel="stylesheet" href="{{ url_for('static', path='styles.css') }}?v=up-features">
   {% block head %}{% endblock %}
 </head>
 <body id="page-top">
@@ -23,8 +23,8 @@
     </nav>
     <div class="header-actions">
       {% if user %}
-        {% set account_url = '/admin' if user.role == 'admin' else '/librarian' if user.role == 'librarian' else '/profile' %}
-        {% set account_label = 'Админ' if user.role == 'admin' else 'Выдачи' if user.role == 'librarian' else 'Кабинет' %}
+        {% set account_url = '/admin' if user.role == 'admin' else '/profile' %}
+        {% set account_label = 'Админ' if user.role == 'admin' else 'Кабинет' %}
         <a class="header-account" href="{{ account_url }}" aria-label="{{ account_label }}"><svg aria-hidden="true"><use href="#icon-user"/></svg><span>{{ account_label }}</span></a>
         <form action="/logout" method="post"><button class="text-button" type="submit">Выйти</button></form>
       {% else %}

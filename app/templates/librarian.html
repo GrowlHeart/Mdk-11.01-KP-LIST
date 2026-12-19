@@ -4,11 +4,6 @@
 <section class="dashboard section-wrap"><h1>Выдачи и возвраты</h1><p class="dashboard-lead">Здесь видно, у кого сейчас книги. При возврате свободных экземпляров станет на один больше.</p>
   {% if notice %}<p class="notice-banner">{{ notice }}</p>{% endif %}<div class="dashboard-heading"><h2>Сейчас читают</h2><span>{{ loans|length }} АКТИВНЫХ ВЫДАЧ</span></div>
   <div class="loan-list">{% for loan in loans %}<article class="loan-row"><div class="mini-cover cover-{{ loop.index0 % 5 }}"><span>{{ loan.book.title[:1] }}</span></div><div class="loan-book"><span class="book-genre">ЧИТАТЕЛЬ · {{ loan.user.name }}</span><h3>{{ loan.book.title }}</h3><p>{{ loan.book.author }}</p></div><div class="loan-date"><span>ВЫДАНА</span><b>{{ loan.borrowed_at.strftime('%d.%m.%Y') }}</b></div><form action="/librarian/loans/{{ loan.id }}/return" method="post"><button class="return-button" type="submit">Принять возврат <span>↗</span></button></form></article>{% else %}<div class="empty-state"><span>✳</span><h2>Все книги на своих полках</h2><p>Новых активных выдач пока нет.</p></div>{% endfor %}</div>
-  {% if user.role == 'admin' %}
-  <aside class="planned-report">
-    <h2>Отчёты по выдачам</h2>
-    <p>В доработке. Планируется сводка по выдачам за выбранный период.</p>
-  </aside>
-  {% endif %}
+  {% include '_loan_report.html' %}
 </section>
 {% endblock %}

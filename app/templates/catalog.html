@@ -7,9 +7,16 @@
   <form class="catalog-filter" method="get" action="/catalog">
     <label class="search-field"><span class="sr-only">Название или автор</span><svg aria-hidden="true"><use href="#icon-book"/></svg><input type="search" name="q" value="{{ q }}" placeholder="Название или автор" aria-label="Найти книгу"></label>
     <label class="genre-field"><span class="sr-only">Жанр</span><select name="genre"><option value="">Все жанры</option>{% for genre in genres %}<option value="{{ genre }}" {% if selected_genre == genre %}selected{% endif %}>{{ genre }}</option>{% endfor %}</select></label>
+    <label class="genre-field sort-field"><span class="sr-only">Сортировка книг</span><select name="sort">
+      <option value="title" {% if selected_sort == 'title' %}selected{% endif %}>По алфавиту</option>
+      <option value="author" {% if selected_sort == 'author' %}selected{% endif %}>По автору</option>
+      <option value="popular" {% if selected_sort == 'popular' %}selected{% endif %}>По популярности</option>
+      <option value="newest" {% if selected_sort == 'newest' %}selected{% endif %}>Сначала новые</option>
+    </select></label>
+    <label class="availability-filter"><input type="checkbox" name="available" value="true" {% if available_only %}checked{% endif %}> Только в наличии</label>
     <button type="submit" class="filter-button">Найти книгу <span aria-hidden="true">↗</span></button>
   </form>
-  <p class="catalog-count">НАЙДЕНО КНИГ: {{ books|length }}{% if q or selected_genre %} <a href="/catalog">Сбросить фильтры ×</a>{% endif %}</p>
+  <p class="catalog-count">НАЙДЕНО КНИГ: {{ books|length }}{% if q or selected_genre or available_only or selected_sort != 'title' %} <a href="/catalog">Сбросить фильтры ×</a>{% endif %}</p>
   <div class="book-grid catalog-grid">
     {% for book in books %}{{ card(book, loop.index0, inventory=True) }}{% else %}<div class="empty-state"><svg aria-hidden="true"><use href="#icon-book"/></svg><h2>Эта история ещё не нашлась</h2><p>Попробуйте изменить запрос или выбрать другой жанр.</p><a class="button button-dark" href="/catalog">Показать все книги</a></div>{% endfor %}
   </div>

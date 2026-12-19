@@ -8,8 +8,13 @@ class LoanRepository:
         self.session = session
 
     def active(self, user_id: int | None = None) -> list[Loan]:
-        params = {"all_users": user_id is None, "user_id": user_id}
-        rows = self.session.execute(query("loans", "active"), params).mappings().all()
+        return self._list("active", {"all_users": user_id is None, "user_id": user_id})
+
+    def history(self, user_id: int) -> list[Loan]:
+        return self._list("history", {"user_id": user_id})
+
+    def _list(self, name: str, params: dict) -> list[Loan]:
+        rows = self.session.execute(query("loans", name), params).mappings().all()
         result = []
         for row in rows:
             loan = Loan(id=row.id, user_id=row.user_id, book_id=row.book_id,

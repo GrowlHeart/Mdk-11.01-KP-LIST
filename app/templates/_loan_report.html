@@ -1,0 +1,19 @@
+<section class="loan-report" id="report">
+  <div class="dashboard-heading"><h2>Отчёт за период</h2><span>ВЫДАЧИ БИБЛИОТЕКИ</span></div>
+  <p class="report-description">Выберите даты оформления выдач. В отчёт попадут и возвращённые книги, и те, что ещё на руках.</p>
+  <form class="report-filter stack-form" method="get" action="/librarian#report">
+    <label for="report-start">Начало периода<input id="report-start" name="start_date" type="date" value="{{ start_date }}" min="1900-01-01" max="9998-12-31" required></label>
+    <label for="report-end">Конец периода<input id="report-end" name="end_date" type="date" value="{{ end_date }}" min="1900-01-01" max="9998-12-31" required></label>
+    <button class="button button-dark" type="submit">Сформировать отчёт ↗</button>
+  </form>
+  {% if report_error %}<p class="form-error" role="alert">{{ report_error }}</p>{% endif %}
+  {% if report %}
+  <div class="report-toolbar"><p>Всего: <strong>{{ report.rows|length }}</strong> · Возвращено: <strong>{{ report.returned }}</strong> · На руках: <strong>{{ report.active }}</strong></p>
+    <div class="report-downloads"><a class="button" href="{{ url_for('export_loan_report', file_type='txt') }}?start_date={{ start_date }}&amp;end_date={{ end_date }}">Скачать TXT ↓</a><a class="button" href="{{ url_for('export_loan_report', file_type='docx') }}?start_date={{ start_date }}&amp;end_date={{ end_date }}">Скачать Word ↓</a><a class="button" href="{{ url_for('export_loan_report', file_type='pdf') }}?start_date={{ start_date }}&amp;end_date={{ end_date }}">Скачать PDF ↓</a></div>
+  </div>
+  <p class="report-description">Период: {{ report.start.strftime('%d.%m.%Y') }} — {{ report.end.strftime('%d.%m.%Y') }}. Состояние на {{ report.generated_at.strftime('%d.%m.%Y %H:%M') }} (МСК).</p>
+  {% if report.rows %}<div class="report-table-wrap"><table class="report-table"><thead><tr><th>№</th><th>Читатель</th><th>Книга</th><th>Выдана</th><th>Возвращена</th><th>Состояние</th></tr></thead><tbody>
+  {% for row in report.rows %}<tr><td>{{ loop.index }}</td><td>{{ row.reader }}</td><td>{{ row.book }}</td><td>{{ row.borrowed_at.strftime('%d.%m.%Y %H:%M') }}</td><td>{{ row.returned_at.strftime('%d.%m.%Y %H:%M') if row.returned_at else '—' }}</td><td>{{ 'Возвращена' if row.returned_at else 'На руках' }}</td></tr>{% endfor %}
+  </tbody></table></div>{% else %}<p class="report-empty">За выбранный период выдач нет. Попробуйте выбрать другие даты.</p>{% endif %}
+  {% endif %}
+</section>

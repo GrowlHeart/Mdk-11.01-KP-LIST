@@ -1,6 +1,3 @@
--- Microsoft SQL Server / T-SQL.
--- Можно выполнить целиком в SSMS или через sqlcmd.
--- Повторный запуск сохраняет существующие таблицы и данные.
 IF DB_ID(N'library') IS NULL
     EXEC(N'CREATE DATABASE [library]');
 GO
@@ -66,12 +63,17 @@ BEGIN
         description NVARCHAR(2000) NOT NULL CONSTRAINT df_books_description DEFAULT N'',
         total_copies INT NOT NULL CONSTRAINT df_books_total DEFAULT 1,
         available_copies INT NOT NULL CONSTRAINT df_books_available DEFAULT 1,
+        view_count INT NOT NULL CONSTRAINT df_books_view_count DEFAULT 0,
         featured BIT NOT NULL CONSTRAINT df_books_featured DEFAULT 0,
         CONSTRAINT fk_books_author FOREIGN KEY (author) REFERENCES dbo.authors (name),
         CONSTRAINT fk_books_genre FOREIGN KEY (genre) REFERENCES dbo.genres (name),
         CONSTRAINT fk_books_publisher FOREIGN KEY (publisher) REFERENCES dbo.publishers (name)
     );
 END;
+GO
+
+IF COL_LENGTH(N'dbo.books', N'view_count') IS NULL
+    ALTER TABLE dbo.books ADD view_count INT NOT NULL CONSTRAINT df_books_view_count DEFAULT 0;
 GO
 
 IF OBJECT_ID(N'dbo.loans', N'U') IS NULL

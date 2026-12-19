@@ -13,14 +13,18 @@ class BookService:
         self.books = BookRepository(session)
         self.references = ReferenceRepository(session)
 
-    def catalog(self, query: str = "", genre: str = "") -> list[Book]:
-        return self.books.search(query=query, genre=genre)
+    def catalog(self, query: str = "", genre: str = "", sort: str = "title", available: bool = False) -> list[Book]:
+        return self.books.search(query=query, genre=genre, sort=sort, available=available)
 
     def featured(self, limit: int = 5) -> list[Book]:
         return self.books.featured(limit)
 
     def get(self, book_id: int) -> Book | None:
         return self.books.get(book_id)
+
+    def record_view(self, book_id: int) -> None:
+        self.books.increment_views(book_id)
+        self.session.commit()
 
     def genres(self) -> list[str]:
         return self.books.genres()

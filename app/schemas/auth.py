@@ -5,7 +5,7 @@ from pydantic import BaseModel, BeforeValidator, ConfigDict, EmailStr, Field, fi
 
 
 LibraryEmail = Annotated[
-    EmailStr | Literal['admin@list.local', 'reader@list.local', 'librarian@list.local'],
+    EmailStr | Literal['admin@list.local', 'reader@list.local'],
     BeforeValidator(lambda value: value.strip().lower() if isinstance(value, str) else value),
 ]
 
@@ -13,7 +13,6 @@ LibraryEmail = Annotated[
 class LoginInput(BaseModel):
     email: LibraryEmail
     password: str = Field(min_length=1, max_length=128)
-    portal: Literal['reader', 'staff'] = 'reader'
 
 
 class ReaderCreate(LoginInput):

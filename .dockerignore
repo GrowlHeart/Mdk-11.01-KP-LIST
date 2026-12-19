@@ -4,3 +4,15 @@
 **/__pycache__/
 **/*.pyc
 tests/
+.env.*
+!.env.example
+.vscode/
+.idea/
+**/desktop.ini
+**/Thumbs.db
+**/.DS_Store
+**/*.log
+**/*.tmp
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/

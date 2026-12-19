@@ -10,11 +10,11 @@ class BookRepository:
     def _books(self, sql, params=None):
         return [Book(**dict(row)) for row in self.session.execute(query("books", sql), params or {}).mappings()]
 
-    def search(self, query: str = "", genre: str = "") -> list[Book]:
+    def search(self, query: str = "", genre: str = "", sort: str = "title", available: bool = False) -> list[Book]:
         pattern = query.strip()
         for char in ("/", "%", "_", "["):
             pattern = pattern.replace(char, "/" + char)
-        return self._books("search", {"has_query": bool(query), "pattern": f"%{pattern}%", "has_genre": bool(genre), "genre": genre})
+        return self._books("search", {"has_query": bool(query), "pattern": f"%{pattern}%", "has_genre": bool(genre), "genre": genre, "sort": sort, "available": available})
 
     def featured(self, limit: int = 5) -> list[Book]:
         return self._books("featured", {"limit": limit})
@@ -22,6 +22,9 @@ class BookRepository:
     def get(self, book_id: int) -> Book | None:
         books = self._books("get", {"id": book_id})
         return books[0] if books else None
+
+    def increment_views(self, book_id: int) -> None:
+        self.session.execute(query("books", "increment_views"), {"id": book_id})
 
     def get_for_update(self, book_id: int) -> Book | None:
         books = self._books("get_for_update", {"id": book_id})

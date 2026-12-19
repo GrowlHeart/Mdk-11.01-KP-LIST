@@ -41,12 +41,11 @@ def login_submit(
     request: Request,
     email: str = Form(''),
     password: str = Form(''),
-    portal: str = Form('reader'),
     session: Session = Depends(get_db),
 ):
-    values = {'email': email, 'portal': portal if portal in ('reader', 'staff') else 'reader'}
+    values = {'email': email}
     try:
-        login_data = LoginInput(email=email, password=password, portal=portal)
+        login_data = LoginInput(email=email, password=password)
     except ValidationError as error:
         return auth_response(
             request, 'login', values=values, errors=field_errors(error),
@@ -56,11 +55,11 @@ def login_submit(
     if not user:
         return auth_response(
             request, 'login', values=values,
-            error='Не удалось войти. Проверьте почту, пароль и выбранный раздел.', status_code=400,
+            error='Не удалось войти. Проверьте почту и пароль.', status_code=400,
         )
     request.session.clear()
     request.session["user_id"] = user.id
-    target = '/admin' if user.role == 'admin' else '/librarian' if user.role == 'librarian' else '/profile'
+    target = '/admin' if user.role == 'admin' else '/profile'
     return RedirectResponse(target, status_code=303)
 
 
