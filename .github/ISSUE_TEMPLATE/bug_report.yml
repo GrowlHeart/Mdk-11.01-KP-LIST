@@ -1,0 +1,38 @@
+name: Ошибка
+description: Сообщить о воспроизводимой ошибке библиотечной системы
+title: "[Bug]: "
+body:
+  - type: textarea
+    id: steps
+    attributes:
+      label: Как воспроизвести
+      description: Укажите роль пользователя, страницу и последовательность действий. Не добавляйте пароли или реальные данные читателей.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Ожидаемый результат
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Фактический результат
+    validations:
+      required: true
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Способ запуска
+      options:
+        - Docker Compose
+        - Локальный Python и SQL Server
+        - Другой
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Окружение и дополнительные сведения
+      description: ОС, браузер, версия Python или Docker, снимок экрана и обезличенный текст ошибки.
